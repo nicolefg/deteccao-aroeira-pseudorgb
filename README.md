@@ -11,7 +11,7 @@ Our pipeline delivers a **4.2% improvement in detection accuracy** compared to s
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 Follow the steps below to set up and run the project:
 
@@ -41,7 +41,7 @@ pip install -r requirements.txt
 
 ---
 
-## ⚙️ CUDA Setup (GPU Acceleration)
+## CUDA Setup (GPU Acceleration)
 
 To run preprocessing efficiently, you’ll need a working CUDA environment. Here’s how to set it up:
 
@@ -89,7 +89,7 @@ print(torch.cuda.is_available())  # Should return True
 
 ---
 
-## 🧪 Running the Pipeline
+## Running the Pipeline
 
 After a functional GPU and an appropriate environment are set up, you're ready to run the project!
 
@@ -101,7 +101,7 @@ Open and run the notebook:
 ./preprocessing/preprocess_imgs.ipynb
 ```
 
-🖼️ Preprocessed images will be saved to:
+Preprocessed images will be saved to:
 
 ```
 ./preprocessing/preprocessed-imgs
@@ -115,13 +115,13 @@ Open and run the notebook:
 ./preprocessing/fuse_imgs.ipynb
 ```
 
-🔀 Fused images will be saved to:
+Fused images will be saved to:
 
 ```
 ./preprocessing/fused-imgs
 ```
 
-🖼️ Corresponding RGB images are also stored in:
+Corresponding RGB images are also stored in:
 
 ```
 ./preprocessing/rgb-imgs
@@ -135,7 +135,7 @@ Open and run the notebook:
 ./detect/demo.ipynb
 ```
 
-📁 Detection results will be saved to:
+Detection results will be saved to:
 
 ```
 ./runs/detect/predict
@@ -143,4 +143,4 @@ Open and run the notebook:
 
 ---
 
-✅ That’s it! You're ready to explore tree species detection in the Cerrado using fused multispectral data.
+That’s it! You're ready to explore tree species detection in the Cerrado using fused multispectral data.
