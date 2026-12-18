@@ -1,146 +1,42 @@
-# 🌳 Cerrado Tree Identification
+# Detecção de aroeira para a Apicultura 4.0
 
-Welcome to the **cerrado-tree-id** project!
+Código do Trabalho de Conclusão de Curso *Detecção de aroeira para a Apicultura 4.0: uma abordagem via aprendizado profundo e imageamento multiespectral* (Engenharia de Computação, Universidade de Brasília, 2026), de Nicole Ferreira Gomes, sob orientação da Profa. Dra. Renata Conciani Nunes e coorientação do Prof. Dr. Daniel Guerreiro e Silva.
 
-This repository introduces a novel **image preprocessing pipeline** that fuses multispectral images, tailored for native species of the Cerrado biome.  
-Using our local dataset, the models provided in `detect/models` can detect **over 16 different species** — feel free to use them as you like!
+O trabalho compara imagens RGB convencionais e imagens pseudo-RGB, obtidas pela fusão de bandas multiespectrais do drone DJI Mavic 3M, na detecção de indivíduos de aroeira (*Myracrodruon urundeuva*), espécie de interesse apícola do Cerrado. São avaliados os detectores YOLOv5s, YOLOv8s, YOLO11s e RT-DETR-L, com três sementes aleatórias.
 
-Our pipeline delivers a **4.2% improvement in detection accuracy** compared to state-of-the-art RGB-only approaches.
+## Origem do código
 
-> ⚠️ **Note:** Running the preprocessing notebooks requires a machine with a **GPU** for efficient processing.
+O pré-processamento e a fusão são adaptados do repositório [cerrado-tree-id](https://github.com/enz03/cerrado-tree-id), de Enzo Zanetti Celentano (2025), sob licença MIT. As rotinas de correção, alinhamento e fusão foram mantidas sem alteração. As adaptações deste trabalho são:
 
----
+- agrupamento dos arquivos por data e número do disparo, tolerando diferença de até 1 s entre câmeras, e descarte explícito de disparos incompletos;
+- registro das falhas de convergência do ECC, sem interromper o processamento;
+- execução automatizada no Kaggle (instalação do ExifTool, criação de pastas, encadeamento das etapas);
+- correção do download do conjunto de dados e armazenamento protegido da chave do Roboflow.
 
-## Getting Started
+## Etapas
 
-Follow the steps below to set up and run the project:
+1. **`01_preprocessamento.ipynb`**: correção de vinhetagem e de distorção da lente, homografia do fabricante, alinhamento fino por ECC sobre mapas de bordas (gaussiano + Sobel), normalização para 8 bits e recorte de 1000 × 1000 pixels.
+2. **`02_fusao.ipynb`**: geração das imagens pseudo-RGB a partir da composição vermelho-verde-NIR, com intensidade ajustada pelos sete canais do disparo.
+3. **`03_treinamento.ipynb`**: treinamento e avaliação dos quatro detectores nas duas modalidades (100 épocas, 640 × 640 pixels, lote de 12, sementes 0, 1 e 2).
 
-### 1. Create a virtual environment
+## Como executar
 
-We recommend using `venv` or `conda` to manage dependencies.
+Os notebooks foram executados no Kaggle, com GPU NVIDIA Tesla T4, Ultralytics 8.4.202, PyTorch 2.11.0 e CUDA 13.0. Para reproduzir:
 
-```bash
-python -m venv your_env
-source your_env/bin/activate
-````
+1. Importe os notebooks no Kaggle e ative a GPU.
+2. Adicione as imagens do voo como conjunto de dados do Kaggle.
+3. Cadastre a chave da API do Roboflow em "Add-ons > Secrets" com o nome `ROBOFLOW_API_KEY`.
+4. Execute os notebooks na ordem.
 
-### 2. Install dependencies
+## Dados
 
-* Install `exiftool` for extracting image metadata:
+As imagens foram adquiridas em 6 de novembro de 2023, na região da Fercal (DF), no âmbito do projeto Apicultura Orgânica 4.0 (UnB/FAPDF).
 
-```bash
-sudo apt update && sudo apt upgrade 
-sudo apt install libimage-exiftool-perl
-```
 
-* Then, install Python packages:
+## Como citar
 
-```bash
-pip install -r requirements.txt
-```
+GOMES, N. F. *Detecção de aroeira para a Apicultura 4.0: uma abordagem via aprendizado profundo e imageamento multiespectral*. Trabalho de Conclusão de Curso (Engenharia de Computação), Universidade de Brasília, Brasília, 2026.
 
----
+## Licença
 
-## CUDA Setup (GPU Acceleration)
-
-To run preprocessing efficiently, you’ll need a working CUDA environment. Here’s how to set it up:
-
-### 1. Check for a compatible NVIDIA GPU
-
-```bash
-nvidia-smi
-```
-
-If your GPU appears in the output, you're good to go!
-
-### 2. Install NVIDIA Drivers
-
-Download and install the latest drivers for your GPU from:
-[https://www.nvidia.com/Download/index.aspx](https://www.nvidia.com/Download/index.aspx)
-
-### 3. Install CUDA Toolkit and cuDNN
-
-Choose a version compatible with your PyTorch installation. Example for CUDA 11.8:
-
-```bash
-# Ubuntu example
-wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/cuda-ubuntu2004.pin
-sudo mv cuda-ubuntu2004.pin /etc/apt/preferences.d/cuda-repository-pin-600
-sudo apt-key adv --fetch-keys https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/7fa2af80.pub
-sudo add-apt-repository "deb https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2004/x86_64/ /"
-sudo apt update
-sudo apt install -y cuda
-```
-
-After installation, add CUDA to your path:
-
-```bash
-echo 'export PATH=/usr/local/cuda/bin:$PATH' >> ~/.bashrc
-echo 'export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH' >> ~/.bashrc
-source ~/.bashrc
-```
-
-### 4. Verify CUDA is working in Python
-
-```python
-import torch
-print(torch.cuda.is_available())  # Should return True
-```
-
----
-
-## Running the Pipeline
-
-After a functional GPU and an appropriate environment are set up, you're ready to run the project!
-
-### Step 1: Preprocess images
-
-Open and run the notebook:
-
-```
-./preprocessing/preprocess_imgs.ipynb
-```
-
-Preprocessed images will be saved to:
-
-```
-./preprocessing/preprocessed-imgs
-```
-
-### Step 2: Fuse multispectral channels
-
-Open and run the notebook:
-
-```
-./preprocessing/fuse_imgs.ipynb
-```
-
-Fused images will be saved to:
-
-```
-./preprocessing/fused-imgs
-```
-
-Corresponding RGB images are also stored in:
-
-```
-./preprocessing/rgb-imgs
-```
-
-### Step 3: Run detection on fused images
-
-Open and run the notebook:
-
-```
-./detect/demo.ipynb
-```
-
-Detection results will be saved to:
-
-```
-./runs/detect/predict
-```
-
----
-
-That’s it! You're ready to explore tree species detection in the Cerrado using fused multispectral data.
+MIT. Mantém-se o aviso de copyright original de Enzo Zanetti Celentano (2025).
